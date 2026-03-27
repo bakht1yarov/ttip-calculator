@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --strong-cyan: hsl(172, 67%, 45%);
+      --very-dark-cyan: hsl(183, 100%, 15%);
+      --dark-grayish-cyan: hsl(186, 14%, 43%);
+      --light-grayish-cyan: hsl(185, 41%, 84%);
+      --very-light-grayish-cyan: hsl(189, 41%, 97%);
+      --white: hsl(0, 0%, 100%);
+    }
+
+    body {
+      background-color: var(--light-grayish-cyan);
+      font-family: 'Space Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: var(--very-dark-cyan);
+      letter-spacing: 10px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .calculator {
+      background: var(--white);
+      border-radius: 25px;
+      padding: 30px;
+      display: flex;
+      gap: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 800px;
+      max-width: 90%;
+    }
+
+    .input-section, .result-section {
+      width: 50%;
+    }
+
+    .result-section {
+      background: var(--very-dark-cyan);
+      border-radius: 15px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    label {
+      color: var(--dark-grayish-cyan);
+      font-weight: bold;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--very-light-grayish-cyan);
+      border: 2px solid transparent;
+      border-radius: 5px;
+      padding: 10px 15px;
+      font-size: 24px;
+      color: var(--very-dark-cyan);
+      font-weight: bold;
+      text-align: right;
+      outline: none;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--strong-cyan);
+    }
+
+    .tip-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .tip-btn {
+      background: var(--very-dark-cyan);
+      color: var(--white);
+      border: none;
+      border-radius: 5px;
+      padding: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.2s;
+    }
+
+    .tip-btn:hover { background: var(--light-grayish-cyan); color: var(--very-dark-cyan); }
+    .tip-btn.active { background: var(--strong-cyan); color: var(--very-dark-cyan); }
+
+    .custom-tip {
+      background: var(--very-light-grayish-cyan);
+      color: var(--very-dark-cyan);
+      text-align: right;
+      padding-right: 15px;
+      border: 2px solid transparent;
+      border-radius: 5px;
+      font-size: 20px;
+      font-weight: bold;
+      font-family: inherit;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    
+    .custom-tip:focus { border-color: var(--strong-cyan); outline: none;}
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .result-label h3 { color: var(--white); margin: 0; font-size: 16px; }
+    .result-label p { color: var(--dark-grayish-cyan); margin: 0; font-size: 14px; }
+    .result-val { color: var(--strong-cyan); font-size: 40px; font-weight: bold; }
+
+    .reset-btn {
+      background: var(--strong-cyan);
+      color: var(--very-dark-cyan);
+      border: none;
+      width: 100%;
+      padding: 15px;
+      border-radius: 5px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      text-transform: uppercase;
+      transition: background 0.3s;
+    }
+
+    .reset-btn:hover { background: var(--light-grayish-cyan); }
+    .reset-btn:disabled { background: #0d686d; opacity: 0.5; cursor: not-allowed; }
+
+    @media (max-width: 768px) {
+      .calculator { flex-direction: column; }
+      .input-section, .result-section { width: 100%; box-sizing: border-box; }
+      .tip-btns { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <h1>SPLI<br>TTER</h1>
+  <div class="calculator">
+    <div class="input-section">
+      <div class="input-group">
+        <label>Bill</label>
+        <input type="number" id="bill" placeholder="0" min="0">
+      </div>
+      
+      <label>Select Tip %</label>
+      <div class="tip-btns">
+        <button class="tip-btn" value="0.05">5%</button>
+        <button class="tip-btn" value="0.1">10%</button>
+        <button class="tip-btn" value="0.15">15%</button>
+        <button class="tip-btn" value="0.25">25%</button>
+        <button class="tip-btn" value="0.5">50%</button>
+        <input type="number" class="custom-tip" id="custom-tip" placeholder="Custom">
+      </div>
+
+      <div class="input-group">
+        <label>Number of People <span id="error-msg" style="color:red; float:right; display:none;">Can't be zero</span></label>
+        <input type="number" id="people" placeholder="0" min="1">
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div>
+        <div class="result-row">
+          <div class="result-label">
+            <h3>Tip Amount</h3>
+            <p>/ person</p>
+          </div>
+          <div class="result-val" id="tip-amount">$0.00</div>
+        </div>
+        <div class="result-row">
+          <div class="result-label">
+            <h3>Total</h3>
+            <p>/ person</p>
+          </div>
+          <div class="result-val" id="total-amount">$0.00</div>
+        </div>
+      </div>
+      <button class="reset-btn" id="reset" disabled>Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const billInput = document.getElementById('bill');
+    const tipBtns = document.querySelectorAll('.tip-btn');
+    const customTipInput = document.getElementById('custom-tip');
+    const peopleInput = document.getElementById('people');
+    const tipAmountDisplay = document.getElementById('tip-amount');
+    const totalAmountDisplay = document.getElementById('total-amount');
+    const resetBtn = document.getElementById('reset');
+    const errorMsg = document.getElementById('error-msg');
+
+    let billValue = 0;
+    let tipValue = 0;
+    let peopleValue = 0;
+
+    billInput.addEventListener('input', () => {
+      billValue = parseFloat(billInput.value) || 0;
+      calculateTip();
+    });
+
+    tipBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        tipBtns.forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        customTipInput.value = '';
+        tipValue = parseFloat(e.target.value);
+        calculateTip();
+      });
+    });
+
+    customTipInput.addEventListener('input', () => {
+      tipBtns.forEach(b => b.classList.remove('active'));
+      tipValue = parseFloat(customTipInput.value) / 100 || 0;
+      calculateTip();
+    });
+
+    peopleInput.addEventListener('input', () => {
+      peopleValue = parseFloat(peopleInput.value) || 0;
+      if (peopleValue <= 0) {
+        errorMsg.style.display = 'block';
+        peopleInput.style.borderColor = 'red';
+      } else {
+        errorMsg.style.display = 'none';
+        peopleInput.style.borderColor = 'transparent';
+        calculateTip();
+      }
+    });
+
+    function calculateTip() {
+      if (peopleValue >= 1) {
+        let tipAmount = (billValue * tipValue) / peopleValue;
+        let total = (billValue / peopleValue) + tipAmount;
+        
+        tipAmountDisplay.innerText = '$' + tipAmount.toFixed(2);
+        totalAmountDisplay.innerText = '$' + total.toFixed(2);
+        
+        resetBtn.disabled = false;
+      }
+    }
+
+    resetBtn.addEventListener('click', () => {
+      billInput.value = '';
+      customTipInput.value = '';
+      peopleInput.value = '';
+      tipBtns.forEach(b => b.classList.remove('active'));
+      tipAmountDisplay.innerText = '$0.00';
+      totalAmountDisplay.innerText = '$0.00';
+      resetBtn.disabled = true;
+      billValue = 0; tipValue = 0; peopleValue = 0;
+    });
+  </script>
+</body>
+</html>
